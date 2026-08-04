@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resin Canvas — Upasana Gupta</title>
+<meta name="description" content="Resin Canvas — one-of-one resin art, river tables, and wall pieces handmade by Upasana Gupta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --ink:#081117;
+    --ink-soft:#0D1B24;
+    --teal-deep:#0E3B45;
+    --teal-glow:#1C6B72;
+    --gold:#CFA24C;
+    --gold-bright:#E6C273;
+    --pink:#E63E7C;
+    --cream:#F3ECDD;
+    --cream-dim:#DED2B8;
+    --text-on-ink:#F3ECDD;
+    --text-dim:#9FB0B4;
+    --line: rgba(243,236,221,0.14);
+
+    --display: 'Fraunces', serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+
+    --nav-h: 84px;
+    --ease: cubic-bezier(.16,.84,.44,1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--text-on-ink);
+    font-family:var(--body);
+    line-height:1.5;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit;cursor:pointer;}
+  section{position:relative;scroll-margin-top:var(--nav-h);}
+  ::selection{background:var(--gold);color:var(--ink);}
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:.72rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--gold-bright);
+    display:flex;align-items:center;gap:.6em;
+    margin-bottom:1.1rem;
+  }
+  .eyebrow::before{
+    content:'';
+    width:26px;height:1px;
+    background:var(--gold-bright);
+    display:inline-block;
+  }
+  .wrap{
+    max-width:1240px;
+    margin:0 auto;
+    padding:0 6vw;
+  }
+  .cream-text{color:var(--ink);}
+
+  /* subtle grain texture over everything */
+  .grain{
+    position:fixed; inset:0; z-index:999; pointer-events:none;
+    opacity:.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ============ REVEAL ============ */
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity .9s var(--ease), transform .9s var(--ease);}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ============ NAV ============ */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:500;
+    height:var(--nav-h);
+    display:flex; align-items:center;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    background:rgba(8,17,23,.55);
+    border-bottom:1px solid var(--line);
+    transition:background .4s ease;
+  }
+  .nav-inner{
+    width:100%; max-width:1240px; margin:0 auto; padding:0 6vw;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{display:flex; align-items:center; gap:.65rem; font-family:var(--display); font-weight:600; font-size:1.28rem; letter-spacing:.01em;}
+  .brand .blob-mark{width:26px;height:26px;}
+  .brand em{font-style:italic; color:var(--gold-bright); font-weight:500;}
+
+  nav.links{display:flex; align-items:center; gap:2.4rem;}
+  nav.links a{
+    font-family:var(--mono); font-size:.76rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--text-dim); position:relative; padding:.3rem 0;
+    transition:color .3s ease;
+  }
+  nav.links a::after{
+    content:''; position:absolute; left:0; bottom:-2px; height:1px; width:0;
+    background:var(--gold-bright); transition:width .35s var(--ease);
+  }
+  nav.links a:hover, nav.links a:focus-visible{color:var(--cream);}
+  nav.links a:hover::after, nav.links a:focus-visible::after{width:100%;}
+
+  .btn{
+    font-family:var(--mono); font-size:.74rem; letter-spacing:.14em; text-transform:uppercase;
+    padding:.85rem 1.7rem; border-radius:100px; border:1px solid transparent;
+    display:inline-flex; align-items:center; gap:.5rem;
+    transition:transform .35s var(--ease), box-shadow .35s var(--ease), background .35s ease, border-color .35s ease;
+    white-space:nowrap; position:relative; overflow:hidden;
+  }
+  .btn-gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold)); color:var(--ink); font-weight:600;}
+  .btn-gold:hover{transform:translateY(-2px); box-shadow:0 12px 30px -8px rgba(207,162,76,.55);}
+  .btn-ghost{border-color:rgba(243,236,221,.35); color:var(--cream);}
+  .btn-ghost:hover{border-color:var(--gold-bright); color:var(--gold-bright); transform:translateY(-2px);}
+  .btn .sheen{
+    position:absolute; top:0; left:-60%; width:40%; height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,.55), transparent);
+    transform:skewX(-20deg); transition:left .6s ease;
+  }
+  .btn:hover .sheen{left:120%;}
+
+  .burger{display:none; flex-direction:column; gap:5px; width:26px; background:none; border:none; z-index:600;}
+  .burger span{height:2px; width:100%; background:var(--cream); transition:transform .35s var(--ease), opacity .3s ease;}
+  .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .burger.open span:nth-child(2){opacity:0;}
+  .burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+  .mobile-menu{
+    position:fixed; inset:0; background:var(--ink); z-index:490;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.4rem;
+    transform:translateY(-100%); transition:transform .55s var(--ease);
+  }
+  .mobile-menu.open{transform:translateY(0);}
+  .mobile-menu a{font-family:var(--display); font-size:2.4rem; font-weight:500; color:var(--cream);}
+  .mobile-menu a em{color:var(--gold-bright); font-style:italic;}
+
+  /* ============ HERO ============ */
+  .hero{
+    min-height:100svh; display:flex; align-items:center; position:relative;
+    padding-top:var(--nav-h);
+    background:radial-gradient(ellipse 90% 60% at 50% 0%, #0F2A32 0%, var(--ink) 60%);
+    overflow:hidden;
+  }
+  .goo-field{position:absolute; inset:0; width:100%; height:100%; opacity:.85;}
+  .hero-vignette{
+    position:absolute; inset:0;
+    background:radial-gradient(ellipse 70% 55% at 50% 45%, rgba(8,17,23,0) 0%, rgba(8,17,23,.55) 60%, var(--ink) 100%);
+    pointer-events:none;
+  }
+  .hero-inner{
+    position:relative; z-index:2; width:100%;
+    text-align:center; padding:4rem 6vw 2rem;
+  }
+  .hero h1{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(3.2rem, 10vw, 8rem);
+    line-height:.98;
+    letter-spacing:-.01em;
+    text-shadow:0 30px 80px rgba(0,0,0,.5);
+  }
+  .hero h1 em{font-style:italic; font-weight:500; color:var(--gold-bright); display:block;}
+  .hero-byline{
+    font-family:var(--display);
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(1.25rem, 2.5vw, 2rem);
+    color:var(--gold-bright);
+    letter-spacing:.04em;
+    margin-top:.8rem;
+    opacity:.9;
+    text-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  .hero p.sub{
+    max-width:520px; margin:1.4rem auto 2.4rem; color:var(--text-dim);
+    font-size:clamp(1rem,1.6vw,1.15rem);
+  }
+  .hero-ctas{display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;}
+
+  .scroll-cue{
+    position:absolute; bottom:2.4rem; left:50%; transform:translateX(-50%);
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.2em; color:var(--text-dim);
+    display:flex; flex-direction:column; align-items:center; gap:.6rem; z-index:2;
+  }
+  .scroll-cue .drip{width:1px; height:34px; background:linear-gradient(var(--gold-bright), transparent); animation:drip 2.2s ease-in-out infinite;}
+  @keyframes drip{0%{opacity:.15; transform:scaleY(.4); transform-origin:top;}50%{opacity:1; transform:scaleY(1); transform-origin:top;}100%{opacity:.15; transform:scaleY(.4); transform-origin:top;}}
+
+  /* ============ MARQUEE ============ */
+  .marquee{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    background:var(--ink-soft); padding:1.1rem 0; overflow:hidden; white-space:nowrap;
+  }
+  .marquee-track{display:inline-flex; gap:2.5rem; animation:scroll-left 32s linear infinite;}
+  .marquee span{
+    font-family:var(--mono); font-size:.82rem; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--gold-bright); opacity:.8; display:inline-flex; align-items:center; gap:2.5rem;
+  }
+  .marquee span::after{content:'✦'; color:var(--pink); font-size:.7rem;}
+  @keyframes scroll-left{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+  /* ============ SECTION HEAD ============ */
+  .section-pad{padding:8.5rem 0;}
+  .head-row{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:2rem; margin-bottom:4rem; flex-wrap:wrap;
+  }
+  h2.title{
+    font-family:var(--display); font-weight:500; font-size:clamp(2.1rem,4.2vw,3.4rem); line-height:1.08; max-width:640px;
+  }
+  h2.title em{font-style:italic; color:var(--gold-bright);}
+  .head-row p{max-width:320px; color:var(--text-dim); font-size:.95rem;}
+
+  /* ============ GALLERY ============ */
+  .filters{display:flex; gap:.6rem; margin-bottom:3rem; flex-wrap:wrap;}
+  .filter-btn{
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.12em; text-transform:uppercase;
+    padding:.6rem 1.2rem; border-radius:100px; border:1px solid var(--line); color:var(--text-dim);
+    background:transparent; transition:all .3s ease;
+  }
+  .filter-btn:hover{color:var(--cream); border-color:var(--gold-bright);}
+  .filter-btn.active{background:var(--gold-bright); color:var(--ink); border-color:var(--gold-bright); font-weight:600;}
+
+  .gallery-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1.6rem;
+  }
+  .card{
+    position:relative; border-radius:22px; overflow:hidden; aspect-ratio:4/5;
+    cursor:pointer; transition:transform .55s var(--ease); isolation:isolate;
+  }
+  .card.hide{display:none;}
+  .card:hover{transform:translateY(-8px);}
+  .card-art{position:absolute; inset:0; z-index:0;}
+  .card-art img{width:100%; height:100%; object-fit:cover; transition:transform .8s var(--ease);}
+  .card:hover .card-art img{transform:scale(1.08);}
+  .card-gloss{
+    position:absolute; inset:0; z-index:1;
+    background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 45%, transparent 60%);
+    transform:translateX(-120%); transition:transform .8s ease;
+    mix-blend-mode:overlay;
+  }
+  .card:hover .card-gloss{transform:translateX(120%);}
+  .card-overlay{
+    position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; justify-content:flex-end; padding:1.6rem;
+    background:linear-gradient(to top, rgba(8,17,23,.92) 0%, rgba(8,17,23,.15) 55%, transparent 75%);
+  }
+  .card-cat{font-family:var(--mono); font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:var(--gold-bright); margin-bottom:.4rem; opacity:0; transform:translateY(6px); transition:all .45s ease .05s;}
+  .card-title{font-family:var(--display); font-size:1.5rem; font-weight:500; margin-bottom:.25rem;}
+  .card-dims{font-family:var(--mono); font-size:.72rem; color:var(--text-dim); opacity:0; transform:translateY(6px); transition:all .45s ease .1s;}
+  .card:hover .card-cat, .card:hover .card-dims{opacity:1; transform:translateY(0);}
+
+  /* ============ ABOUT ============ */
+  .about-grid{display:grid; grid-template-columns:.85fr 1.15fr; gap:5rem; align-items:center;}
+  .medallion-wrap{position:relative; display:flex; justify-content:center;}
+  .medallion{
+    width:min(340px, 80vw); aspect-ratio:1; border-radius:50%; position:relative;
+    overflow:hidden; border: 3px solid var(--gold-bright);
+    box-shadow:0 40px 90px -20px rgba(0,0,0,.65);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .medallion img{width:100%; height:100%; object-fit:cover; transition:transform .8s var(--ease);}
+  .medallion:hover img{transform:scale(1.05);}
+  .about-text .bio{font-size:1.08rem; color:var(--text-dim); max-width:560px; margin-bottom:2.2rem;}
+  .about-text .bio strong{color:var(--cream); font-weight:600;}
+  blockquote{
+    font-family:var(--display); font-style:italic; font-size:1.35rem; color:var(--cream);
+    border-left:2px solid var(--gold-bright); padding-left:1.4rem; margin:2.2rem 0; max-width:520px;
+  }
+  blockquote cite{display:block; font-family:var(--mono); font-style:normal; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--text-dim); margin-top:.8rem;}
+
+  .stats-row{display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin-top:2.6rem; padding-top:2.2rem; border-top:1px solid var(--line);}
+  .stat-num{font-family:var(--display); font-size:2.1rem; color:var(--gold-bright); font-weight:600;}
+  .stat-label{font-family:var(--mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); margin-top:.3rem;}
+
+  /* ============ PROCESS ============ */
+  .process-section{background:var(--ink-soft); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .process-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:0;}
+  .process-step{padding:0 2rem 0 0; position:relative;}
+  .process-step:not(:last-child)::after{
+    content:''; position:absolute; top:1.4rem; right:0; width:1px; height:70%;
+    background:linear-gradient(var(--gold-bright), transparent);
+    opacity:.5;
+  }
+  .step-num{font-family:var(--mono); font-size:.78rem; color:var(--gold-bright); letter-spacing:.1em; margin-bottom:1.2rem;}
+  .step-title{font-family:var(--display); font-size:1.5rem; margin-bottom:.8rem;}
+  .step-desc{color:var(--text-dim); font-size:.92rem; max-width:260px;}
+
+  /* ============ CONTACT ============ */
+  .contact-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:3.5rem;}
+  .glass-card{
+    background:linear-gradient(160deg, rgba(243,236,221,.06), rgba(243,236,221,.02));
+    border:1px solid var(--line); border-radius:26px; padding:2.6rem;
+    backdrop-filter:blur(10px);
+  }
+  .field{margin-bottom:1.4rem;}
+  .field label{
+    display:block; font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--text-dim); margin-bottom:.55rem;
+  }
+  .field input, .field select, .field textarea{
+    width:100%; background:rgba(8,17,23,.5); border:1px solid var(--line); border-radius:12px;
+    padding:.9rem 1rem; color:var(--cream); font-family:var(--body); font-size:.95rem;
+    transition:border-color .3s ease, box-shadow .3s ease;
+  }
+  .field textarea{resize:vertical; min-height:110px;}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none; border-color:var(--gold-bright); box-shadow:0 0 0 3px rgba(207,162,76,.15);
+  }
+  .field input::placeholder, .field textarea::placeholder{color:rgba(159,176,180,.55);}
+  .submit-btn{width:100%; justify-content:center; margin-top:.6rem; border:none;}
+  .form-note{font-family:var(--mono); font-size:.68rem; color:var(--text-dim); margin-top:1rem; text-align:center; opacity:.7;}
+
+  .info-card{display:flex; flex-direction:column; gap:1.8rem;}
+  .info-block .eyebrow{margin-bottom:.5rem;}
+  .info-block a, .info-block p{font-family:var(--display); font-size:1.25rem; color:var(--cream);}
+  .socials{display:flex; gap:1rem; margin-top:.5rem;}
+  .socials a{
+    width:42px; height:42px; border-radius:50%; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; transition:all .3s ease;
+    font-family:var(--mono); font-size:.7rem;
+  }
+  .socials a:hover{border-color:var(--gold-bright); color:var(--gold-bright); transform:translateY(-3px);}
+
+  /* ============ FOOTER ============ */
+  footer{border-top:1px solid var(--line); padding:3rem 0 2.2rem;}
+  .footer-inner{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem;}
+  .footer-inner .brand{font-size:1.1rem;}
+  footer p{font-family:var(--mono); font-size:.72rem; color:var(--text-dim); letter-spacing:.04em;}
+  .footer-links{display:flex; gap:1.8rem;}
+  .footer-links a{font-family:var(--mono); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); transition:color .3s ease;}
+  .footer-links a:hover{color:var(--gold-bright);}
+
+  /* toast */
+  .toast{
+    position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(140%);
+    background:var(--gold-bright); color:var(--ink); font-family:var(--mono); font-size:.78rem; letter-spacing:.06em;
+    padding:1rem 1.6rem; border-radius:100px; z-index:800; transition:transform .5s var(--ease);
+    box-shadow:0 20px 50px -12px rgba(0,0,0,.5);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:1080px){
+    .about-grid{grid-template-columns:1fr; gap:3rem; text-align:center;}
+    .about-text .bio, blockquote{margin-left:auto; margin-right:auto;}
+    blockquote{text-align:left;}
+    .process-grid{grid-template-columns:repeat(2,1fr); gap:3rem 2rem;}
+    .process-step:nth-child(2)::after{display:none;}
+    .contact-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:900px){
+    nav.links{display:none;}
+    .burger{display:flex;}
+    .gallery-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:640px){
+    .section-pad{padding:5.5rem 0;}
+    .gallery-grid{grid-template-columns:1fr;}
+    .stats-row{grid-template-columns:repeat(2,1fr); row-gap:1.6rem;}
+    .hero-ctas{flex-direction:column; align-items:center; width:100%;}
+    .hero-ctas .btn{width:100%; justify-content:center; max-width:320px;}
+    .process-grid{grid-template-columns:1fr; gap:2.4rem;}
+    .process-step::after{display:none;}
+    .footer-inner{flex-direction:column; text-align:center;}
+    .head-row{flex-direction:column; align-items:flex-start;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+  }
+
+  :focus-visible{outline:2px solid var(--gold-bright); outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- ============ NAV ============ -->
+<header>
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <svg class="blob-mark" viewBox="0 0 40 40" fill="none">
+        <path d="M20 2C28 2 36 10 36 20C36 30 28 38 18 36C8 34 2 26 4 16C6 8 12 2 20 2Z" fill="url(#gmark)"/>
+        <defs><linearGradient id="gmark" x1="0" y1="0" x2="40" y2="40"><stop offset="0" stop-color="#E6C273"/><stop offset="1" stop-color="#1C6B72"/></linearGradient></defs>
+      </svg>
+      Resin <em>Canvas</em>
+    </a>
+    <nav class="links">
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+      <a href="#process">Process</a>
+      <a href="#contact" class="btn btn-gold"><span class="sheen"></span>Custom Order</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#gallery">Gallery</a>
+  <a href="#about">About</a>
+  <a href="#process">Process</a>
+  <a href="#contact"><em>Custom Order</em></a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <svg class="goo-field" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="26" result="blur"/>
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9" result="goo"/>
+        <feBlend in="SourceGraphic" in2="goo"/>
+      </filter>
+    </defs>
+    <g filter="url(#goo)">
+      <circle cx="250" cy="220" r="190" fill="#1C6B72" opacity="0.9">
+        <animate attributeName="cx" values="250;620;180;250" dur="26s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="220;380;480;220" dur="26s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="700" cy="180" r="160" fill="#CFA24C" opacity="0.85">
+        <animate attributeName="cx" values="700;420;780;700" dur="22s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="180;120;350;180" dur="22s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="500" cy="480" r="210" fill="#E63E7C" opacity="0.75">
+        <animate attributeName="cx" values="500;250;650;500" dur="30s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="480;300;180;480" dur="30s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="820" cy="500" r="150" fill="#0E3B45" opacity="0.95">
+        <animate attributeName="cx" values="820;600;900;820" dur="24s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="500;600;320;500" dur="24s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+  </svg>
+  <div class="hero-vignette"></div>
+
+  <div class="hero-inner">
+    <p class="eyebrow" style="justify-content:center;">Handcrafted &middot; One Pour At A Time</p>
+    <h1>Resin<em>Canvas</em></h1>
+    <p class="hero-byline">— by Upasana Gupta</p>
+    <p class="sub">Upasana Gupta pours pigment, light, and time into pieces that never fully stop moving — even after they've cured.</p>
+    <div class="hero-ctas">
+      <a href="#gallery" class="btn btn-gold"><span class="sheen"></span>Explore the Gallery</a>
+      <a href="#contact" class="btn btn-ghost">Order a Custom Piece</a>
+    </div>
+  </div>
+
+  <div class="scroll-cue"><span>SCROLL TO SETTLE</span><span class="drip"></span></div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>Geode Wall Art</span><span>River Tables</span><span>Functional Art</span><span>Custom Orders</span><span>Jewelry</span><span>Coasters</span>
+    <span>Geode Wall Art</span><span>River Tables</span><span>Functional Art</span><span>Custom Orders</span><span>Jewelry</span><span>Coasters</span>
+  </div>
+</div>
+
+<!-- ============ GALLERY ============ -->
+<section class="section-pad" id="gallery">
+  <div class="wrap">
+    <div class="head-row reveal">
+      <div>
+        <p class="eyebrow">Selected Work</p>
+        <h2 class="title">Every piece cures once. <em>It never repeats.</em></h2>
+      </div>
+      <p>A running archive of wall panels, tables, and small-batch objects — each one a single, unrepeatable pour.</p>
+    </div>
+
+    <div class="filters reveal">
+      <button class="filter-btn active" data-filter="all">All Work</button>
+      <button class="filter-btn" data-filter="wall">Wall Art</button>
+      <button class="filter-btn" data-filter="furniture">Furniture</button>
+      <button class="filter-btn" data-filter="small">Small Batch</button>
+    </div>
+
+    <div class="gallery-grid">
+      <div class="card reveal" data-cat="wall">
+        <div class="card-art"><img src="images/abyss-wall-art.png" alt="Abyss No. 4 Resin Wall Art"></div><div class="card-gloss"></div>
+        <div class="card-overlay"><p class="card-cat">Wall Panel · 24×36″</p><h3 class="card-title">Abyss No. 4</h3><p class="card-dims">Epoxy, mica pigment, gold leaf</p></div>
+      </div>
+      <div class="card reveal" data-cat="furniture">
+        <div class="card-art"><img src="images/charcuterie-board.png" alt="Molten Gold Charcuterie Board"></div><div class="card-gloss"></div>
+        <div class="card-overlay"><p class="card-cat">Charcuterie Board</p><h3 class="card-title">Molten Gold</h3><p class="card-dims">Walnut, river-poured resin</p></div>
+      </div>
+      <div class="card reveal" data-cat="furniture">
+        <div class="card-art"><img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80" alt="Coral Bloom Resin Table Top"></div><div class="card-gloss"></div>
+        <div class="card-overlay"><p class="card-cat">Table Top · 40″ Round</p><h3 class="card-title">Coral Bloom</h3><p class="card-dims">Dyed resin over reclaimed teak</p></div>
+      </div>
+      <div class="card reveal" data-cat="wall">
+        <div class="card-art"><img src="images/tidepool-triptych.png" alt="Tidepool Wall Triptych"></div><div class="card-gloss"></div>
+        <div class="card-overlay"><p class="card-cat">Wall Triptych · 3×12×24″</p><h3 class="card-title">Tidepool</h3><p class="card-dims">Alcohol ink, cast resin</p></div>
+      </div>
+      <div class="card reveal" data-cat="small">
+        <div class="card-art"><img src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=800&q=80" alt="Amber Hour Floating Shelf Set"></div><div class="card-gloss"></div>
+        <div class="card-overlay"><p class="card-cat">Floating Shelf Set</p><h3 class="card-title">Amber Hour</h3><p class="card-dims">Oak, honey-toned resin edge</p></div>
+      </div>
+      <div class="card reveal" data-cat="furniture">
+        <div class="card-art"><img src="images/river-table.png" alt="Deep Current Dining Table"></div><div class="card-gloss"></div>
+        <div class="card-overlay"><p class="card-cat">Dining Table · 6ft Live Edge</p><h3 class="card-title">Deep Current</h3><p class="card-dims">Mango wood, teal river pour</p></div>
+      </div>
+      <div class="card reveal" data-cat="small">
+        <div class="card-art"><img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80" alt="Petrichor Coaster Set"></div><div class="card-gloss"></div>
+        <div class="card-overlay"><p class="card-cat">Coaster Set of 4</p><h3 class="card-title">Petrichor</h3><p class="card-dims">Pressed botanicals, resin</p></div>
+      </div>
+      <div class="card reveal" data-cat="wall">
+        <div class="card-art"><img src="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=80" alt="Sunken Garden Wall Art"></div><div class="card-gloss"></div>
+        <div class="card-overlay"><p class="card-cat">Wall Art · 30″ Round</p><h3 class="card-title">Sunken Garden</h3><p class="card-dims">Layered pigment, brass inlay</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="section-pad" id="about">
+  <div class="wrap about-grid">
+    <div class="medallion-wrap reveal">
+      <div class="medallion"><img src="images/upasana.jpeg" alt="Upasana Gupta - Resin Artist"></div>
+    </div>
+    <div class="about-text reveal">
+      <p class="eyebrow">The Artist</p>
+      <h2 class="title" style="margin-bottom:1.6rem;">Upasana Gupta</h2>
+      <p class="bio">Upasana has been pouring resin since 2017, when a failed piece taught her that <strong>control was the wrong goal</strong>. Working from her studio in Delhi, she layers pigment, alcohol ink, and found objects — then waits. Every piece spends 48 to 72 hours curing before it's truly finished, and no two pours ever land the same way twice.</p>
+      <blockquote>"I don't fight the resin. I just decide where to stop watching it move."<cite>— Upasana Gupta</cite></blockquote>
+      <div class="stats-row">
+        <div><div class="stat-num">7+</div><div class="stat-label">Years Pouring</div></div>
+        <div><div class="stat-num">500+</div><div class="stat-label">Pieces Cast</div></div>
+        <div><div class="stat-num">72h</div><div class="stat-label">Avg. Cure Time</div></div>
+        <div><div class="stat-num">1/1</div><div class="stat-label">Always Unique</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="section-pad process-section" id="process">
+  <div class="wrap">
+    <div class="head-row reveal">
+      <div>
+        <p class="eyebrow">How A Piece Is Made</p>
+        <h2 class="title">From liquid <em>to permanence.</em></h2>
+      </div>
+    </div>
+    <div class="process-grid">
+      <div class="process-step reveal">
+        <p class="step-num">01</p>
+        <h3 class="step-title">Pour</h3>
+        <p class="step-desc">Pigments are mixed to color and poured in a controlled sequence — the first decision that shapes everything after.</p>
+      </div>
+      <div class="process-step reveal">
+        <p class="step-num">02</p>
+        <h3 class="step-title">Layer</h3>
+        <p class="step-desc">Successive pours build depth. Torching and tilting coax the resin into currents that can't be fully planned.</p>
+      </div>
+      <div class="process-step reveal">
+        <p class="step-num">03</p>
+        <h3 class="step-title">Cure</h3>
+        <p class="step-desc">The piece rests undisturbed for 48–72 hours, hardening from a liquid into a stable, glass-like surface.</p>
+      </div>
+      <div class="process-step reveal">
+        <p class="step-num">04</p>
+        <h3 class="step-title">Polish</h3>
+        <p class="step-desc">Edges are sanded, buffed, and sealed by hand until the surface reflects light the way still water does.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="section-pad" id="contact">
+  <div class="wrap">
+    <div class="head-row reveal">
+      <div>
+        <p class="eyebrow">Get In Touch</p>
+        <h2 class="title">Start a <em>custom order.</em></h2>
+      </div>
+      <p>Custom pieces are booked 3–6 weeks out. Tell me about your space and I'll reply within two days.</p>
+    </div>
+
+    <div class="contact-grid">
+      <form class="glass-card reveal" id="contactForm" action="https://formsubmit.co/manassaxena8954@gmail.com" method="POST">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_subject" value="New Custom Order Inquiry - Resin Canvas">
+        <input type="hidden" name="_template" value="table">
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" placeholder="Your full name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@email.com" required>
+        </div>
+        <div class="field">
+          <label for="type">Project Type</label>
+          <select id="type" name="project_type">
+            <option>Wall Art</option>
+            <option>Table / Furniture</option>
+            <option>Small Batch / Coasters</option>
+            <option>Something Custom</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" placeholder="Tell me about the space, size, and colors you're imagining..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-gold submit-btn" id="submitBtn"><span class="sheen"></span><span id="btnText">Send Inquiry</span></button>
+        <p class="form-note">Inquiries are sent directly to manassaxena8954@gmail.com</p>
+      </form>
+
+      <div class="info-card reveal">
+        <div class="glass-card info-block">
+          <p class="eyebrow">Studio</p>
+          <p>Delhi, India</p>
+        </div>
+        <div class="glass-card info-block">
+          <p class="eyebrow">Email</p>
+          <a href="mailto:manassaxena8954@gmail.com">manassaxena8954@gmail.com</a>
+        </div>
+        <div class="glass-card info-block">
+          <p class="eyebrow">Follow</p>
+          <div class="socials">
+            <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
+            <a href="https://pinterest.com" target="_blank" rel="noopener" aria-label="Pinterest">PT</a>
+            <a href="mailto:manassaxena8954@gmail.com" aria-label="Email">✉</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap footer-inner">
+    <a href="#top" class="brand">Resin <em>Canvas</em></a>
+    <div class="footer-links">
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <p>&copy; 2026 Resin Canvas — Upasana Gupta. Handmade in Delhi.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Inquiry sent — I'll reply within 2 days ✦</div>
+
+<script>
+  // mobile menu
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    burger.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    mobileMenu.classList.remove('open'); burger.classList.remove('open');
+    document.body.style.overflow = '';
+  }));
+
+  // reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // gallery filters
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.card');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      cards.forEach(c => {
+        c.classList.toggle('hide', f !== 'all' && c.dataset.cat !== f);
+      });
+    });
+  });
+
+  // contact form (working submission with FormSubmit API & mailto fallback)
+  const form = document.getElementById('contactForm');
+  const toast = document.getElementById('toast');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnText = document.getElementById('btnText');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const origText = btnText.textContent;
+    btnText.textContent = 'Sending...';
+    submitBtn.disabled = true;
+
+    const formData = new FormData(form);
+    
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/manassaxena8954@gmail.com', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          name: formData.get('name'),
+          email: formData.get('email'),
+          project_type: formData.get('project_type'),
+          message: formData.get('message'),
+          _subject: 'New Custom Order Inquiry - Resin Canvas'
+        })
+      });
+
+      if (response.ok) {
+        toast.textContent = "Inquiry sent to manassaxena8954@gmail.com — I'll reply within 2 days ✦";
+        toast.classList.add('show');
+        form.reset();
+      } else {
+        throw new Error('Form submission failed');
+      }
+    } catch (err) {
+      // Fallback: mailto link if fetch is blocked or offline
+      const name = encodeURIComponent(formData.get('name') || '');
+      const email = encodeURIComponent(formData.get('email') || '');
+      const type = encodeURIComponent(formData.get('project_type') || '');
+      const msg = encodeURIComponent(formData.get('message') || '');
+      
+      const mailtoUrl = `mailto:manassaxena8954@gmail.com?subject=Custom Order Inquiry from ${name}&body=Name: ${name}%0D%0AEmail: ${email}%0D%0AProject Type: ${type}%0D%0AMessage: ${msg}`;
+      window.location.href = mailtoUrl;
+
+      toast.textContent = "Opening mail client to send inquiry to manassaxena8954@gmail.com ✦";
+      toast.classList.add('show');
+      form.reset();
+    } finally {
+      btnText.textContent = origText;
+      submitBtn.disabled = false;
+      setTimeout(() => toast.classList.remove('show'), 4200);
+    }
+  });
+
+  // header background intensifies on scroll
+  const header = document.querySelector('header');
+  window.addEventListener('scroll', () => {
+    header.style.background = window.scrollY > 40 ? 'rgba(8,17,23,.85)' : 'rgba(8,17,23,.55)';
+  });
+</script>
+
+</body>
+</html>
